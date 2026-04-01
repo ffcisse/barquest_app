@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BarQuest MVP</title>
+    <meta
+      name="description"
+      content="BarQuest is a playful calisthenics skill tracker with workouts, progress quests, and video logging."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="onboarding-shell hidden" id="onboarding-shell">
+      <div class="onboarding-panel">
+        <div class="onboarding-copy">
+          <p class="eyebrow">Build your training world</p>
+          <h1>Make BarQuest feel like your journey.</h1>
+          <p class="subtle">
+            Set your goals, choose your vibe, and start with a vision board that feels personal.
+          </p>
+        </div>
+
+        <aside class="coach-card">
+          <div class="coach-avatar" aria-hidden="true">
+            <span class="coach-plate coach-plate-left"></span>
+            <span class="coach-plate coach-plate-right"></span>
+            <span class="coach-body"></span>
+            <span class="coach-handle"></span>
+            <span class="coach-muscle coach-muscle-left"></span>
+            <span class="coach-muscle coach-muscle-right"></span>
+            <span class="coach-eye coach-eye-left"></span>
+            <span class="coach-eye coach-eye-right"></span>
+            <span class="coach-blush coach-blush-left"></span>
+            <span class="coach-blush coach-blush-right"></span>
+            <span class="coach-smile"></span>
+            <span class="coach-arm coach-arm-left"></span>
+            <span class="coach-arm coach-arm-right"></span>
+            <span class="coach-leg coach-leg-left"></span>
+            <span class="coach-leg coach-leg-right"></span>
+            <span class="coach-spark coach-spark-left"></span>
+            <span class="coach-spark coach-spark-right"></span>
+          </div>
+          <div class="coach-bubble">
+            <p class="mini-label">Meet your guide</p>
+            <h3>Dumbbell Dave</h3>
+            <p id="coach-message">
+              I’ll help you set your first goals so the app feels built for you from day one.
+            </p>
+          </div>
+        </aside>
+
+        <form id="onboarding-form" class="onboarding-grid">
+          <label id="onboarding-name-wrap">
+            Name
+            <input type="text" name="name" placeholder="Your name" required />
+          </label>
+          <label>
+            Age
+            <input type="number" name="age" min="8" max="99" placeholder="18" required />
+          </label>
+
+          <div class="onboarding-block" id="goal-skill-block">
+            <div class="section-head">
+              <div>
+                <p class="mini-label">Goal skills</p>
+                <h3>Pick up to 3</h3>
+              </div>
+            </div>
+            <div id="goal-skill-picker" class="skills-grid compact-grid"></div>
+          </div>
+
+          <div class="onboarding-block">
+            <div class="section-head">
+              <div>
+                <p class="mini-label">Vision board</p>
+                <h3>Choose your motivation</h3>
+              </div>
+            </div>
+            <label>
+              Big goal
+              <input type="text" name="bigGoal" placeholder="Hold a clean 10-second handstand" />
+            </label>
+            <label>
+              Why it matters
+              <textarea
+                name="motivation"
+                rows="3"
+                placeholder="I want to feel stronger, more consistent, and proud of my progress."
+              ></textarea>
+            </label>
+            <label>
+              Your training vibe
+              <input type="text" name="vibe" placeholder="Playful, locked in, athletic, steady" />
+            </label>
+            <label>
+              Inspiration images
+              <input type="file" name="inspiration" accept="image/*" multiple />
+            </label>
+            <div id="vision-inspiration-preview" class="inspiration-grid"></div>
+          </div>
+
+          <div class="onboarding-block">
+            <div class="section-head">
+              <div>
+                <p class="mini-label">Theme</p>
+                <h3>Pick your colors</h3>
+              </div>
+            </div>
+            <div id="theme-picker" class="theme-picker"></div>
+          </div>
+
+          <article class="vision-preview panel">
+            <p class="mini-label">Preview</p>
+            <h3 id="vision-name">Future athlete</h3>
+            <p id="vision-goal">Your goal and vibe will appear here.</p>
+            <div class="vision-tags">
+              <span class="skill-pill" id="vision-age">Age</span>
+              <span class="skill-pill" id="vision-vibe">Vibe</span>
+            </div>
+            <div id="vision-goal-skills" class="chip-row"></div>
+          </article>
+
+          <button class="primary-button onboarding-submit" type="submit">
+            Create My Board
+          </button>
+          <p id="onboarding-error" class="subtle"></p>
+        </form>
+      </div>
+    </div>
+
+    <div class="app-shell">
+      <div class="backdrop backdrop-a"></div>
+      <div class="backdrop backdrop-b"></div>
+
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Calisthenics Skill Quest</p>
+          <h1 id="app-brand">BarQuest</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="ghost-button" id="open-workout">Log Workout</button>
+          <button class="primary-button" id="open-upload">Upload Progress</button>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="hero-card panel">
+          <div class="hero-copy">
+            <p class="mini-label">Current quest</p>
+            <h2 id="hero-skill-name">Handstand</h2>
+            <p id="hero-next-step">
+              Keep your momentum and unlock your next milestone.
+            </p>
+            <div class="hero-guide" id="hero-guide-card">
+              <div class="hero-guide-avatar coach-avatar coach-avatar-mini" aria-hidden="true">
+                <span class="coach-plate coach-plate-left"></span>
+                <span class="coach-plate coach-plate-right"></span>
+                <span class="coach-body"></span>
+                <span class="coach-handle"></span>
+                <span class="coach-muscle coach-muscle-left"></span>
+                <span class="coach-muscle coach-muscle-right"></span>
+                <span class="coach-eye coach-eye-left"></span>
+                <span class="coach-eye coach-eye-right"></span>
+                <span class="coach-blush coach-blush-left"></span>
+                <span class="coach-blush coach-blush-right"></span>
+                <span class="coach-smile"></span>
+                <span class="coach-arm coach-arm-left"></span>
+                <span class="coach-arm coach-arm-right"></span>
+                <span class="coach-leg coach-leg-left"></span>
+                <span class="coach-leg coach-leg-right"></span>
+              </div>
+              <div>
+                <strong>Dumbbell Dave says:</strong>
+                <p id="hero-guide-message">Pick your first goal and I’ll help you get moving.</p>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <button class="primary-button" id="hero-continue">Continue Quest</button>
+              <button class="ghost-button" id="hero-change-skill">Switch Skill</button>
+            </div>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-orb">
+              <span class="stat-label">Level</span>
+              <strong id="profile-level">1</strong>
+            </div>
+            <div class="stat-orb">
+              <span class="stat-label">XP</span>
+              <strong id="profile-xp">0</strong>
+            </div>
+            <div class="stat-orb">
+              <span class="stat-label">Streak</span>
+              <strong id="profile-streak">0</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="dashboard-grid">
+          <article class="panel quest-panel">
+            <div class="section-head">
+              <div>
+                <p class="mini-label">Quest progress</p>
+                <h3 id="home-welcome">Active skills</h3>
+              </div>
+              <button class="tiny-button" data-nav-target="skills">View all</button>
+            </div>
+            <div id="home-skill-cards" class="skill-stack"></div>
+          </article>
+
+          <article class="panel">
+            <div class="section-head">
+              <div>
+                <p class="mini-label">Momentum</p>
+                <h3>This week</h3>
+              </div>
+            </div>
+            <div class="metric-grid">
+              <div class="metric-card">
+                <span>Workouts</span>
+                <strong id="weekly-workouts">0</strong>
+              </div>
+              <div class="metric-card">
+                <span>Videos</span>
+                <strong id="video-count">0</strong>
+              </div>
+              <div class="metric-card">
+                <span>Milestones</span>
+                <strong id="completed-milestones">0</strong>
+              </div>
+              <div class="metric-card">
+                <span>Badges</span>
+                <strong id="badge-count">0</strong>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel wide-panel">
+            <div class="section-head">
+              <div>
+                <p class="mini-label">Recent wins</p>
+                <h3>Journey feed</h3>
+              </div>
+            </div>
+            <div id="activity-feed" class="activity-feed"></div>
+          </article>
+        </section>
+
+        <nav class="tab-nav panel" aria-label="App sections">
+          <button class="tab-button active" data-tab="home">Home</button>
+          <button class="tab-button" data-tab="skills">Skills</button>
+          <button class="tab-button" data-tab="train">Train</button>
+          <button class="tab-button" data-tab="progress">Progress</button>
+          <button class="tab-button" data-tab="studio" data-admin-only hidden>Studio</button>
+          <button class="tab-button" data-tab="profile">Profile</button>
+        </nav>
+
+        <section class="tab-panels">
+          <section class="tab-panel active" id="panel-home">
+            <div class="split-grid">
+              <article class="panel">
+                <div class="section-head">
+                  <div>
+                    <p class="mini-label">Next unlock</p>
+                    <h3 id="vision-board-title">Focus suggestion</h3>
+                  </div>
+                </div>
+                <div id="focus-card" class="focus-card"></div>
+              </article>
+              <article class="panel">
+                <div class="section-head">
+                  <div>
+                    <p class="mini-label">Quick actions</p>
+                    <h3>Train fast</h3>
+                  </div>
+                </div>
+                <div class="quick-action-grid">
+                  <button class="action-card" id="quick-log-button">
+                    <span class="action-icon">+</span>
+                    <strong>Log a workout</strong>
+                    <p>Capture a session in under a minute.</p>
+                  </button>
+                  <button class="action-card" id="quick-video-button">
+                    <span class="action-icon">▶</span>
+                    <strong>Upload proof</strong>
+                    <p>Save a video or image for your quest history.</p>
+                  </button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="panel-skills">
+            <article class="panel">
+              <div class="section-head">
+                <div>
+                  <p class="mini-label">Skill world map</p>
+                  <h3>Move through the worlds</h3>
+                </div>
+                <div class="chip-row" id="skill-filters">
+                  <button class="chip active" data-filter="all">All</button>
+                  <button class="chip" data-filter="push">Push</button>
+                  <button class="chip" data-filter="pull">Pull</button>
+                  <button class="chip" data-filter="static">Static</button>
+                  <button class="chip" data-filter="balance">Balance</button>
+                  <button class="chip" data-filter="legs">Legs</button>
+                </div>
+              </div>
+              <div id="skill-map" class="skill-map"></div>
+              <div id="skills-grid" class="skills-grid"></div>
+            </article>
+          </section>
+
+          <section class="tab-panel" id="panel-train">
+            <div class="split-grid">
+              <article class="panel">
+                <div class="section-head">
+                  <div>
+                    <p class="mini-label">Workout log</p>
+                    <h3>Recent training</h3>
+                  </div>
+                  <button class="tiny-button" id="train-log-button">New log</button>
+                </div>
+                <div id="workout-list" class="list-stack"></div>
+              </article>
+              <article class="panel">
+                <div class="section-head">
+                  <div>
+                    <p class="mini-label">Training ideas</p>
+                    <h3>Suggested drills</h3>
+                  </div>
+                </div>
+                <div id="training-suggestions" class="tips-stack"></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="panel-progress">
+            <div class="split-grid">
+              <article class="panel">
+                <div class="section-head">
+                  <div>
+                    <p class="mini-label">Proof vault</p>
+                    <h3>Progress media</h3>
+                  </div>
+                  <button class="tiny-button" id="progress-upload-button">Add media</button>
+                </div>
+                <div id="media-gallery" class="media-gallery"></div>
+              </article>
+              <article class="panel">
+                <div class="section-head">
+                  <div>
+                    <p class="mini-label">Milestone trail</p>
+                    <h3>Completed steps</h3>
+                  </div>
+                </div>
+                <div id="milestone-trail" class="list-stack"></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="panel-studio">
+            <div class="split-grid">
+              <article class="panel">
+                <div class="section-head">
+                  <div>
+                    <p class="mini-label">Creator studio</p>
+                    <h3>Official demo library</h3>
+                  </div>
+                  <button class="tiny-button" id="studio-upload-button">Add demo</button>
+                </div>
+                <div id="studio-skill-media" class="list-stack"></div>
+              </article>
+              <article class="panel">
+                <div class="section-head">
+                  <div>
+                    <p class="mini-label">Coverage</p>
+                    <h3>Missing media map</h3>
+                  </div>
+                </div>
+                <div id="studio-coverage" class="list-stack"></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="panel-profile">
+            <div class="split-grid">
+              <article class="panel">
+                <div class="section-head">
+                  <div>
+                    <p class="mini-label">Player profile</p>
+                    <h3 id="profile-heading">Quest stats</h3>
+                  </div>
+                  <div class="chip-row">
+                    <button class="tiny-button" id="edit-setup-button">Edit setup</button>
+                    <button class="ghost-button" id="reset-journey-button">Start over</button>
+                  </div>
+                </div>
+                <div class="profile-grid">
+                  <div class="profile-card">
+                    <span>Level</span>
+                    <strong id="profile-level-large">1</strong>
+                  </div>
+                  <div class="profile-card">
+                    <span>Total XP</span>
+                    <strong id="profile-xp-large">0</strong>
+                  </div>
+                  <div class="profile-card">
+                    <span>Longest streak</span>
+                    <strong id="profile-best-streak">0</strong>
+                  </div>
+                  <div class="profile-card">
+                    <span>Total workouts</span>
+                    <strong id="profile-workouts">0</strong>
+                  </div>
+                </div>
+                <article class="vision-preview theme-settings-card">
+                  <p class="mini-label">Your vision board</p>
+                  <h3 id="profile-vision-goal">Set your goals in onboarding</h3>
+                  <p id="profile-vision-motivation" class="subtle">
+                    Personal motivation will show up here.
+                  </p>
+                  <div class="vision-tags">
+                    <span class="skill-pill" id="profile-name-pill">Name</span>
+                    <span class="skill-pill" id="profile-age-pill">Age</span>
+                  </div>
+                  <div id="profile-inspiration-grid" class="inspiration-grid"></div>
+                </article>
+              </article>
+              <article class="panel">
+                <div class="section-head">
+                  <div>
+                    <p class="mini-label">Badges</p>
+                    <h3>Unlocked patches</h3>
+                  </div>
+                </div>
+                <div id="badge-shelf" class="badge-shelf"></div>
+                <div class="section-head">
+                  <div>
+                    <p class="mini-label">Theme settings</p>
+                    <h3>Customize colors</h3>
+                  </div>
+                </div>
+                <div id="profile-theme-picker" class="theme-picker"></div>
+              </article>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <aside class="drawer hidden" id="skill-drawer" aria-hidden="true">
+      <div class="drawer-backdrop" data-close-drawer></div>
+      <div class="drawer-panel">
+        <button class="close-button" data-close-drawer aria-label="Close">×</button>
+        <div id="skill-detail"></div>
+      </div>
+    </aside>
+
+    <div class="modal hidden" id="workout-modal" aria-hidden="true">
+      <div class="modal-backdrop" data-close-workout></div>
+      <div class="modal-card">
+        <button class="close-button" data-close-workout aria-label="Close">×</button>
+        <p class="mini-label">Workout logger</p>
+        <h2>Log a session</h2>
+        <form id="workout-form" class="form-stack">
+          <label>
+            Workout title
+            <input type="text" name="title" placeholder="Upper body skill session" required />
+          </label>
+          <label>
+            Related skill
+            <select name="skill" id="workout-skill-select"></select>
+          </label>
+          <label>
+            Exercises
+            <textarea
+              name="exercises"
+              rows="5"
+              placeholder="Pull-ups - 4x6&#10;Wall handstand hold - 5x20s&#10;Dips - 4x8"
+              required
+            ></textarea>
+          </label>
+          <label>
+            Notes
+            <textarea
+              name="notes"
+              rows="3"
+              placeholder="Felt stronger on my kick-ups today."
+            ></textarea>
+          </label>
+          <button class="primary-button" type="submit">Save workout</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="upload-modal" aria-hidden="true">
+      <div class="modal-backdrop" data-close-upload></div>
+      <div class="modal-card">
+        <button class="close-button" data-close-upload aria-label="Close">×</button>
+        <p class="mini-label">Progress vault</p>
+        <h2>Upload a photo or video</h2>
+        <form id="upload-form" class="form-stack">
+          <label>
+            Skill
+            <select name="skill" id="upload-skill-select"></select>
+          </label>
+          <label>
+            Milestone
+            <input type="text" name="milestone" placeholder="3-second freestanding hold" />
+          </label>
+          <label>
+            File
+            <input type="file" name="media" accept="image/*,video/*" required />
+          </label>
+          <label>
+            Notes
+            <textarea
+              name="notes"
+              rows="3"
+              placeholder="Stack felt much tighter this attempt."
+            ></textarea>
+          </label>
+          <button class="primary-button" type="submit">Save proof</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="studio-modal" aria-hidden="true">
+      <div class="modal-backdrop" data-close-studio></div>
+      <div class="modal-card">
+        <button class="close-button" data-close-studio aria-label="Close">×</button>
+        <p class="mini-label">Creator studio</p>
+        <h2>Add official skill media</h2>
+        <form id="studio-form" class="form-stack">
+          <label>
+            Skill
+            <select name="skill" id="studio-skill-select"></select>
+          </label>
+          <label>
+            Demo type
+            <select name="demoType">
+              <option value="hero">Skill overview demo</option>
+              <option value="progression">Progression step demo</option>
+            </select>
+          </label>
+          <label>
+            Progression step
+            <input type="text" name="progression" placeholder="Example: Wall hold 20s" />
+          </label>
+          <label>
+            Label
+            <input type="text" name="label" placeholder="Handstand hero demo" required />
+          </label>
+          <label>
+            File
+            <input type="file" name="media" accept="image/*,video/*" required />
+          </label>
+          <label>
+            Notes
+            <textarea
+              name="notes"
+              rows="3"
+              placeholder="Creator-owned demo for this skill or progression."
+            ></textarea>
+          </label>
+          <button class="primary-button" type="submit">Save official demo</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="skill-picker-modal" aria-hidden="true">
+      <div class="modal-backdrop" data-close-skill-picker></div>
+      <div class="modal-card">
+        <button class="close-button" data-close-skill-picker aria-label="Close">×</button>
+        <p class="mini-label">Switch focus</p>
+        <h2>Choose a skill</h2>
+        <div id="skill-picker-list" class="list-stack"></div>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="reset-modal" aria-hidden="true">
+      <div class="modal-backdrop" data-close-reset></div>
+      <div class="modal-card">
+        <button class="close-button" data-close-reset aria-label="Close">×</button>
+        <p class="mini-label">Danger zone</p>
+        <h2>Reset your entire journey?</h2>
+        <p id="reset-warning-text" class="subtle">
+          This will permanently delete your profile setup, workouts, milestones, uploads, badges, inspiration board, and progress.
+        </p>
+        <div class="form-stack">
+          <label>
+            <input type="checkbox" id="reset-confirm-one" />
+            I understand all progress will be deleted.
+          </label>
+          <label>
+            <input type="checkbox" id="reset-confirm-two" />
+            I understand this cannot be undone.
+          </label>
+          <label>
+            Type <strong>RESET</strong> to continue
+            <input type="text" id="reset-confirm-text" placeholder="Type RESET" />
+          </label>
+          <button class="primary-button" id="confirm-reset-button" disabled>
+            Delete everything and restart
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" aria-live="polite"></div>
+
+    <div class="tour-guide hidden" id="tour-guide" aria-live="polite">
+      <div class="tour-avatar" aria-hidden="true">
+        <div class="tour-dumbbell">
+          <span class="tour-plate left"></span>
+          <span class="tour-plate right"></span>
+          <span class="tour-handle"></span>
+          <span class="tour-muscle left"></span>
+          <span class="tour-muscle right"></span>
+          <span class="tour-eye left"></span>
+          <span class="tour-eye right"></span>
+          <span class="tour-mouth"></span>
+          <span class="tour-leg left"></span>
+          <span class="tour-leg right"></span>
+        </div>
+      </div>
+      <div class="tour-bubble">
+        <p class="mini-label">Dumbbell Dave</p>
+        <p id="tour-message">Let me show you around.</p>
+        <div class="chip-row">
+          <button class="tiny-button" id="tour-next">Next</button>
+          <button class="ghost-button" id="tour-skip">Skip</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
